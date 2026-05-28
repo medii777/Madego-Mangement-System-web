@@ -3,7 +3,22 @@ import adoptiveParent from '../../models/adoptiveParentModel.js';
   
 export const createAdoptiveParent = asyncHandler(async (req, res) => {
     try {
-      const newAdoptiveParent = await adoptiveParent.create(req.body);
+      const payload = { ...req.body };
+      if (!payload.adoptiveParentId) {
+        payload.adoptiveParentId = `AP-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      }
+
+      if (payload.sourceParentToBeId) {
+        const existing = await adoptiveParent.findOne({ sourceParentToBeId: payload.sourceParentToBeId });
+        if (existing) {
+          return res.status(409).json({
+            status: 'error',
+            message: 'A parent profile already exists for this Parent-to-Be submission.',
+          });
+        }
+      }
+
+      const newAdoptiveParent = await adoptiveParent.create(payload);
       res.status(200).json({
         status: 'success',
         message: 'Adoptive Parent Created Successfully',
@@ -24,7 +39,7 @@ export const createAdoptiveParent = asyncHandler(async (req, res) => {
 export const getSingleAdoptiveParent = asyncHandler(async (req, res) => {
   const { adoptiveParentId } = req.params;
 
-  const adopiveParentData = await adoptiveParent.findById(adoptiveParentId);
+  const adopiveParentData = await adoptiveParent.findOne({ adoptiveParentId });
 
   if (!adopiveParentData) {
     return res.status(404).json({
@@ -36,7 +51,15 @@ export const getSingleAdoptiveParent = asyncHandler(async (req, res) => {
   res.status(200).json({
     status: 'success',
     data: {
-      adoptiveParent: adopiveParentData,
+      adoptiveParent: {
+        _id: adopiveParentData.adoptiveParentId,
+        adoptiveParentId: adopiveParentData.adoptiveParentId,
+        fosterFather: `${adopiveParentData.f_firstName ? adopiveParentData.f_firstName : ''} ${adopiveParentData.f_middleName ? adopiveParentData.f_middleName : ''}`.trim(),
+        fosterMother: `${adopiveParentData.m_firstName ? adopiveParentData.m_firstName : ''} ${adopiveParentData.m_middleName ? adopiveParentData.m_middleName : ''}`.trim(),
+        email: adopiveParentData.f_email,
+        fatherPhoneNumber: adopiveParentData.f_phoneNumber,
+        motherPhoneNumber: adopiveParentData.m_phoneNumber,
+      },
     },
   });
 });
@@ -48,6 +71,7 @@ export const getAdoptiveParent = asyncHandler(async (req, res) => {
 
 
     const adoptiveParentsWithFullName = adoptiveParents.map((adoptiveParent) => ({
+      _id: adoptiveParent.adoptiveParentId,
       adoptiveParentId: adoptiveParent.adoptiveParentId,
       fosterFather: `${adoptiveParent.f_firstName ? adoptiveParent.f_firstName : ''} ${adoptiveParent.f_middleName ? adoptiveParent.f_middleName : ''}`.trim(),
       fosterMother: `${adoptiveParent.m_firstName ? adoptiveParent.m_firstName : ''} ${adoptiveParent.m_middleName ? adoptiveParent.m_middleName : ''}`.trim(),

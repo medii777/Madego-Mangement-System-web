@@ -1,0 +1,156 @@
+body{
+  background:#ffffff;
+  font-size:13px;
+}
+.card-1{
+    transition: 0.5s ease-in-out;
+    display: flex;
+    align-items: center;
+    flex-direction:column;
+    background: #f5f1fe;
+
+
+    
+}
+.card-1:hover{
+    transform: scale(1.04);
+    cursor: pointer;
+}
+.card-cover{
+    font-size:20px;
+    color:#6429F8;
+}
+
+.card-title{
+    width: 100%;
+    text-align: center;
+    font-size: 17px;
+    padding: 10px 0;
+    border-radius:10px;
+    color:#6429F8;
+}
+.dashboard-cards{
+  display:flex;
+  color:black;
+  border: 1px solid hsl(0, 0%, 95%);
+  border-radius:6px;
+  padding:20px 20px;
+  max-width: 900px;
+  background: #ffffff;
+
+}
+.full-card{
+  display:flex;
+  color:black;
+  font-size:16px;
+  border: 1px solid hsl(0, 0%, 95%);
+  border-radius:6px;
+  padding:13px 20px;
+  max-width: 700px;
+  background: #ffffff;
+  gap: 165px;
+  align-items: center;
+}
+
+.full-subcards{
+  background: #ffffff;
+  display:flex;
+  color:black;
+  font-size:14px;
+  cursor: pointer;
+  border: 1px solid hsl(0, 0%, 95%);
+  border-radius:6px;
+  padding:10px 20px;
+  box-shadow: 5px 5px 5px 5px hsla(0,0%,0%,0.04);
+  gap: 150px;
+  max-width: 700px;
+  
+}
+
+
+.dashboard-subcards{
+  background: #ffffff;
+  display:flex;
+  color:black;
+  cursor: pointer;
+  border: 1px solid hsl(0, 0%, 95%);
+  border-radius:6px;
+  padding:12px 20px;
+  box-shadow: 5px 5px 5px 5px hsla(0,0%,0%,0.04);
+
+  max-width: 900px;
+
+}
+.dashboard-subcards
+.table-1{
+    align-items: center;
+    flex-direction:row;  
+}
+.table-header{
+    align-items: center;
+    flex-direction:row;  
+    /* animation: entrance-animation 1.5s ease-in-out forwards, underline-animation 0.5s ease-in-out forwards; */
+
+}
+/* Entrance animation for left-panel h1 (slide down) */
+  /* @keyframes entrance-animation {
+    from {
+      opacity: 0;
+      transform: translateY(-50px); /* Adjust as needed */
+    /* }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }  */
+  .card-container{
+    background: #6429F8;
+    ;
+  }
+  .hi-dash{
+    animation: entranceee-animation 1s ease-in-out forwards, underline-animation 0.5s ease-in-out forwards; 
+  }
+  @keyframes entranceee-animation {
+    from {
+      opacity: 0;
+      transform: translateY(-50px); /* Adjust as needed */
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .card-container {
+    animation: entrancee-animationn 1.5s ease-in-out forwards;
+
+  }
+  @keyframes entrancee-animationn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .card-1{
+    animation: entrancex-animation 1s ease-in-out forwards, underline-animation 0.5s ease-in-out forwards; 
+  }
+  @keyframes entrancex-animation {
+    from {
+      opacity: 0;
+      transform: translateY(50px); /* Adjust as needed */
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+.search-icon{
+  color: #6429F8;
+  padding-left:510px;
+  padding-right: 8px;
+  margin-left:90px;
+  
+
+}

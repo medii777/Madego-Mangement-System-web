@@ -17,7 +17,7 @@ const router = express.Router();
 router
    .route('/Create_Staff') 
    .post(createStaff)
-// .get(getStaff)
+   .get(getStaff)
 router
     .route('/login')    
     .post(login)

@@ -1,0 +1,55 @@
+/* FontAwesome Icons CSS */
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
+
+/* Remove the import for Montserrat font */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    /* Remove the `font-Montserrat` class application */
+    font-family: sans-serif;  /* Set default font family to sans-serif */
+  }
+  body {
+    background: #ffffff;
+    font-size:13px;
+  }
+  .errorMessage{
+    color:red;
+  }
+ 
+ 
+}
+
+.link {
+  @apply p-2.5 flex no-underline gap-6 items-center md:cursor-pointer cursor-default duration-300 font-medium text-black;
+}
+
+.footer-container {
+  display: flex; /* Enable flexbox for vertical alignment */
+  flex-direction: column; /* Stack elements vertically */
+  min-height: 100vh; /* Ensure container fills viewport height */
+  justify-content: flex-end; /* Align footer content to bottom */
+ 
+}
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+  background: #e0e0e0;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+  background: #0958e0;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+  background:#4824d6
+  ;
+}

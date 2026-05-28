@@ -1,0 +1,46 @@
+import React from "react";
+import { useRef, useState } from "react";
+import PencilIcon from "./PencilIcon";
+import Modal from "./Modal";
+import Img from "../assets/background-gradient-lights.jpg"
+const MotherProfile = () => {
+
+  const avatarUrl = useRef(
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqhHADFoYy7SF1c0vwzMjV10c7nqZumr2KzDNPJndyBw&s"
+  );
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const updateAvatar = (imgSrc) => {
+    avatarUrl.current = imgSrc;
+  };
+
+  return (
+
+    <div className="flex flex-col items-center pt-12 flex-1">
+      <div className="relative">
+        <img
+          src={avatarUrl.current}
+          alt="Avatar"
+          className="w-[150px] h-[150px] rounded-full border-2 border-purple-400"
+        />
+        <button
+          className="absolute -bottom-3 left-0 right-0 m-auto w-fit p-[.35rem] rounded-full bg-purple-800 hover:bg-white border border-purple-600 transition duration-300 ease-in-out"
+          title="Change photo"
+          onClick={() => setModalOpen(true)}
+        >
+          <PencilIcon />
+        </button>
+      </div>
+      <h2 className="text-black font-bold mt-6">Foster Mother Picture</h2>
+      {/* <p className="text-black text-xs mt-2">Child Picture</p> */}
+      {modalOpen && (
+        <Modal
+          updateAvatar={updateAvatar}
+          closeModal={() => setModalOpen(false)}
+        />
+      )}
+    </div>
+  );
+};
+
+export default MotherProfile;

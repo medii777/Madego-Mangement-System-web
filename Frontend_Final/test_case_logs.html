@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Case Logs</title>
+</head>
+<body>
+    <h1>Testing Real Case Log Data</h1>
+    <button onclick="createTestParentLogs()">Create Test Parent Logs</button>
+    <button onclick="createTestChildLogs()">Create Test Child Logs</button>
+    <button onclick="viewParentLogs()">View Parent Logs</button>
+    <button onclick="viewChildLogs()">View Child Logs</button>
+    <button onclick="clearLogs()">Clear All Logs</button>
+    
+    <div id="output" style="margin-top: 20px; padding: 10px; border: 1px solid #ccc;"></div>
+    
+    <script>
+        function createTestParentLogs() {
+            // Create case logs for your existing parents
+            const parentLogs = [
+                {
+                    caseLogId: `PCL${Date.now()}_1`,
+                    caseId: 'AP8005',
+                    parentName: 'JHF JDF NF',
+                    description: 'Parent profile created for JHF JDF NF',
+                    date: new Date().toISOString().split('T')[0],
+                    status: 'completed',
+                    type: 'parent'
+                },
+                {
+                    caseLogId: `PCL${Date.now()}_2`,
+                    caseId: 'AP1994',
+                    parentName: 'kjhre ntnjgrh tzfnkj',
+                    description: 'Parent profile created for kjhre ntnjgrh tzfnkj',
+                    date: new Date().toISOString().split('T')[0],
+                    status: 'completed',
+                    type: 'parent'
+                }
+            ];
+            
+            localStorage.setItem('parentLogData', JSON.stringify(parentLogs));
+            document.getElementById('output').innerHTML = '✅ Parent case logs created successfully!';
+        }
+        
+        function createTestChildLogs() {
+            // Create case logs for your existing children
+            const childLogs = [
+                {
+                    caseLogId: `CCL${Date.now()}_1`,
+                    caseId: 'CH1993',
+                    childName: 'Test Middle Child',
+                    description: 'Child profile created for Test Middle Child',
+                    date: new Date().toISOString().split('T')[0],
+                    status: 'completed',
+                    type: 'child'
+                },
+                {
+                    caseLogId: `CCL${Date.now()}_2`,
+                    caseId: 'CH4210',
+                    childName: 'Test Middle Child',
+                    description: 'Child profile created for Test Middle Child',
+                    date: new Date().toISOString().split('T')[0],
+                    status: 'completed',
+                    type: 'child'
+                },
+                {
+                    caseLogId: `CCL${Date.now()}_3`,
+                    caseId: 'CH7112',
+                    childName: 'Test Middle Child',
+                    description: 'Child profile created for Test Middle Child',
+                    date: new Date().toISOString().split('T')[0],
+                    status: 'completed',
+                    type: 'child'
+                },
+                {
+                    caseLogId: `CCL${Date.now()}_4`,
+                    caseId: 'CH8265',
+                    childName: 'baby1 G G',
+                    description: 'Child profile created for baby1 G G',
+                    date: new Date().toISOString().split('T')[0],
+                    status: 'completed',
+                    type: 'child'
+                }
+            ];
+            
+            localStorage.setItem('childLogData', JSON.stringify(childLogs));
+            document.getElementById('output').innerHTML = '✅ Child case logs created successfully!';
+        }
+        
+        function viewParentLogs() {
+            const parentLogs = JSON.parse(localStorage.getItem('parentLogData') || '[]');
+            document.getElementById('output').innerHTML = `
+                <h3>Parent Case Logs (${parentLogs.length}):</h3>
+                ${parentLogs.map(log => `
+                    <div style="border: 1px solid #ddd; margin: 5px; padding: 10px;">
+                        <strong>Case ID:</strong> ${log.caseId}<br>
+                        <strong>Parent Name:</strong> ${log.parentName}<br>
+                        <strong>Description:</strong> ${log.description}<br>
+                        <strong>Date:</strong> ${log.date}<br>
+                        <strong>Status:</strong> ${log.status}
+                    </div>
+                `).join('')}
+            `;
+        }
+        
+        function viewChildLogs() {
+            const childLogs = JSON.parse(localStorage.getItem('childLogData') || '[]');
+            document.getElementById('output').innerHTML = `
+                <h3>Child Case Logs (${childLogs.length}):</h3>
+                ${childLogs.map(log => `
+                    <div style="border: 1px solid #ddd; margin: 5px; padding: 10px;">
+                        <strong>Case ID:</strong> ${log.caseId}<br>
+                        <strong>Child Name:</strong> ${log.childName}<br>
+                        <strong>Description:</strong> ${log.description}<br>
+                        <strong>Date:</strong> ${log.date}<br>
+                        <strong>Status:</strong> ${log.status}
+                    </div>
+                `).join('')}
+            `;
+        }
+        
+        function clearLogs() {
+            localStorage.removeItem('parentLogData');
+            localStorage.removeItem('childLogData');
+            document.getElementById('output').innerHTML = '🗑️ All case logs cleared!';
+        }
+    </script>
+</body>
+</html>

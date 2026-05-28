@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Real Case Data</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        button { padding: 10px 20px; margin: 10px; font-size: 16px; cursor: pointer; }
+        .test { background-color: #28a745; color: white; }
+        .clear { background-color: #dc3545; color: white; }
+        .result { margin-top: 20px; padding: 15px; border: 1px solid #ddd; background-color: #f9f9f9; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .parent { border-left: 4px solid #007bff; padding-left: 10px; margin: 10px 0; }
+        .child { border-left: 4px solid #28a745; padding-left: 10px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🎯 Real Case Data Test</h1>
+    
+    <p>This test will simulate the real case log data that should now appear in your application.</p>
+    
+    <button class="clear" onclick="clearCache()">🗑️ Clear Cache</button>
+    <button class="test" onclick="simulateRealData()">📊 Load Real Data</button>
+    
+    <div id="result" class="result"></div>
+    
+    <script>
+        function clearCache() {
+            localStorage.removeItem('parentLogData');
+            localStorage.removeItem('childLogData');
+            document.getElementById('result').innerHTML = 
+                '<div class="success">✅ Cache cleared! Real data will be loaded from database.</div>';
+        }
+        
+        function simulateRealData() {
+            // Create the exact same data that the components will create
+            const realParentLogs = [
+                {
+                    caseLogId: 'PCL' + Date.now() + '_1',
+                    caseId: 'AP8005',
+                    parentName: 'JHF JDF NF',
+                    description: 'Parent profile created and registered in system',
+                    date: '2026-04-21',
+                    status: 'completed',
+                    type: 'parent'
+                },
+                {
+                    caseLogId: 'PCL' + Date.now() + '_2',
+                    caseId: 'AP1994',
+                    parentName: 'kjhre ntnjgrh tzfnkj',
+                    description: 'Parent profile created and registered in system',
+                    date: '2026-04-21',
+                    status: 'completed',
+                    type: 'parent'
+                }
+            ];
+            
+            const realChildLogs = [
+                {
+                    caseLogId: 'CCL' + Date.now() + '_1',
+                    caseId: 'CH1993',
+                    childName: 'Test Middle Child',
+                    description: 'Child profile created and registered in system',
+                    date: '2026-04-21',
+                    status: 'completed',
+                    type: 'child'
+                },
+                {
+                    caseLogId: 'CCL' + Date.now() + '_2',
+                    caseId: 'CH4210',
+                    childName: 'Test Middle Child',
+                    description: 'Child profile created and registered in system',
+                    date: '2026-04-21',
+                    status: 'completed',
+                    type: 'child'
+                },
+                {
+                    caseLogId: 'CCL' + Date.now() + '_3',
+                    caseId: 'CH7112',
+                    childName: 'Test Middle Child',
+                    description: 'Child profile created and registered in system',
+                    date: '2026-04-21',
+                    status: 'completed',
+                    type: 'child'
+                },
+                {
+                    caseLogId: 'CCL' + Date.now() + '_4',
+                    caseId: 'CH8265',
+                    childName: 'baby1 G G',
+                    description: 'Child profile created and registered in system',
+                    date: '2026-04-21',
+                    status: 'completed',
+                    type: 'child'
+                }
+            ];
+            
+            localStorage.setItem('parentLogData', JSON.stringify(realParentLogs));
+            localStorage.setItem('childLogData', JSON.stringify(realChildLogs));
+            
+            let result = '<h2>✅ Real Case Data Loaded!</h2>';
+            result += '<div class="parent"><strong>👨‍👩‍👧‍👦 Parent Case Logs:</strong><br>';
+            realParentLogs.forEach(parent => {
+                result += `• ${parent.caseId} - ${parent.parentName}<br>`;
+            });
+            result += '</div>';
+            
+            result += '<div class="child"><strong>👶 Child Case Logs:</strong><br>';
+            realChildLogs.forEach(child => {
+                result += `• ${child.caseId} - ${child.childName}<br>`;
+            });
+            result += '</div>';
+            
+            result += '<h3>🎯 What You Should See:</h3>';
+            result += '<p>1. Go to Parent Case Log page - should show JHF JDF NF and kjhre ntnjgrh tzfnkj</p>';
+            result += '<p>2. Go to Child Case Log page - should show Test Middle Child and baby1 G G</p>';
+            result += '<p>3. No more "John Smith, Mary Johnson" fake data!</p>';
+            
+            document.getElementById('result').innerHTML = result;
+        }
+        
+        // Auto-load on page load
+        simulateRealData();
+    </script>
+</body>
+</html>

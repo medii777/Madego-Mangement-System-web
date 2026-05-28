@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clear Case Log Cache</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        button { padding: 10px 20px; margin: 10px; font-size: 16px; cursor: pointer; }
+        .clear { background-color: #ff4444; color: white; }
+        .test { background-color: #007bff; color: white; }
+        .result { margin-top: 20px; padding: 15px; border: 1px solid #ddd; background-color: #f9f9f9; }
+    </style>
+</head>
+<body>
+    <h1>🧹 Clear Case Log Cache</h1>
+    
+    <p>The case logs are showing old mock data. Let's clear the cache and test with real database data.</p>
+    
+    <button class="clear" onclick="clearCache()">🗑️ Clear All Cache</button>
+    <button class="test" onclick="testRealData()">🔍 Test Real Data</button>
+    
+    <div id="result" class="result"></div>
+    
+    <script>
+        function clearCache() {
+            localStorage.removeItem('parentLogData');
+            localStorage.removeItem('childLogData');
+            document.getElementById('result').innerHTML = 
+                '✅ Cache cleared! Now refresh your case log pages to see real data from database.';
+        }
+        
+        function testRealData() {
+            const parentLogs = localStorage.getItem('parentLogData');
+            const childLogs = localStorage.getItem('childLogData');
+            
+            let result = '<h2>📊 Current Cache Status:</h2>';
+            
+            if (parentLogs) {
+                result += '<p>📁 Parent logs found: ' + JSON.parse(parentLogs).length + ' entries</p>';
+            } else {
+                result += '<p>📁 Parent logs: <strong>CLEARED</strong> (will fetch from database)</p>';
+            }
+            
+            if (childLogs) {
+                result += '<p>📁 Child logs found: ' + JSON.parse(childLogs).length + ' entries</p>';
+            } else {
+                result += '<p>📁 Child logs: <strong>CLEARED</strong> (will fetch from database)</p>';
+            }
+            
+            result += '<h3>🎯 Next Steps:</h3>';
+            result += '<ol>';
+            result += '<li>Go to Parent Case Log page - should show real parents from database</li>';
+            result += '<li>Go to Child Case Log page - should show real children from database</li>';
+            result += '<li>If no data appears, check backend API is running</li>';
+            result += '</ol>';
+            
+            document.getElementById('result').innerHTML = result;
+        }
+        
+        // Auto-test on load
+        testRealData();
+    </script>
+</body>
+</html>

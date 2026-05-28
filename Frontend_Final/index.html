@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- FIX: Add CSP so frontend can access backend and allow Vite eval -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        script-src 'self' 'unsafe-eval' https://kit.fontawesome.com;
+        connect-src 'self' http://localhost:3000 http://localhost:3003 http://localhost:3004 http://localhost:3005 http://localhost:3006 http://localhost:3007 http://localhost:3008 http://localhost:5174;
+      "
+    />
+
+
+
+
+    <title>Marefiya</title>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+
+    <!-- ❌ REMOVE THIS — It is from a Chrome extension and breaks CSP -->
+    <!-- <script src="chrome-extension://ffbemmhlkcccdcbncdgljhhaelfpjmbk/js/ajax-listener-other.js"></script> -->
+  </body>
+</html>

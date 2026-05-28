@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.netlify/
+.env
+.env.*.local
+.env.local
+.env.production
+*.log
+tmp/
+.vscode/
+.idea/
+.DS_Store

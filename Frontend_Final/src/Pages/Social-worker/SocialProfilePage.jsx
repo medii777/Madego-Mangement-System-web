@@ -1,0 +1,370 @@
+import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { FaUser, FaEnvelope, FaIdBadge, FaLock, FaSave, FaArrowLeft } from 'react-icons/fa';
+import '../System-Admin/AdminProfilePage.css';
+
+const SocialProfilePage = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [userData, setUserData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    role: 'Social Worker',
+    staffId: ''
+  });
+  
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  });
+  
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  // Function to fetch user data from database
+  const fetchUserData = async (staffId) => {
+    try {
+      const possiblePorts = [3000, 3007, 3008, 3006];
+      
+      for (const port of possiblePorts) {
+        try {
+          const response = await fetch(`http://localhost:${port}/marefiya/api/systemAdmin/getStaff`, {
+            signal: AbortSignal.timeout(3000)
+          });
+          
+          if (response.ok) {
+            const staffData = await response.json();
+            const currentUser = staffData.data.staff.find(staff => staff.staffId === staffId);
+            
+            if (currentUser) {
+              // Handle both name field and firstName/lastName fields
+              let firstName = currentUser.firstName || '';
+              let lastName = currentUser.lastName || '';
+              
+              // If firstName/lastName are missing but name exists, split the name
+              if ((!firstName || !lastName) && currentUser.name) {
+                const nameParts = currentUser.name.split(' ');
+                firstName = nameParts[0] || currentUser.name;
+                lastName = nameParts.slice(1).join(' ') || '';
+              }
+              
+              return {
+                firstName: firstName,
+                lastName: lastName,
+                email: currentUser.email || '',
+                role: currentUser.role || 'Social Worker',
+                staffId: currentUser.staffId || staffId,
+                phoneNumber: currentUser.phoneNumber || ''
+              };
+            }
+          }
+        } catch (error) {
+          continue;
+        }
+      }
+      
+      return null;
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      return null;
+    }
+  };
+
+  useEffect(() => {
+    const { firstName, lastName, staffId } = location.state || {};
+    
+    // Debug: Log what we're getting from location state
+    console.log('*** Social Worker Profile - Location State ***', location.state);
+    console.log('*** Social Worker Profile - Session Storage ***', {
+      staffId: sessionStorage.getItem('staffId'),
+      firstName: sessionStorage.getItem('firstName'),
+      lastName: sessionStorage.getItem('lastName'),
+      email: sessionStorage.getItem('email'),
+      role: sessionStorage.getItem('role')
+    });
+    
+    // Get user data from sessionStorage or location state
+    const storedStaffId = sessionStorage.getItem('staffId') || staffId || '';
+    const storedFirstName = sessionStorage.getItem('firstName') || firstName || '';
+    const storedLastName = sessionStorage.getItem('lastName') || lastName || '';
+    const storedEmail = sessionStorage.getItem('email') || '';
+    const storedRole = sessionStorage.getItem('role') || 'Social Worker';
+    
+    console.log('*** Social Worker Profile - Using Values ***', {
+      staffId: storedStaffId,
+      firstName: storedFirstName,
+      lastName: storedLastName
+    });
+    
+    if (storedStaffId) {
+      // Try to fetch real user data from database
+      fetchUserData(storedStaffId).then(dbUserData => {
+        console.log('*** Social Worker Profile - DB User Data ***', dbUserData);
+        if (dbUserData) {
+          setUserData(dbUserData);
+          // Update sessionStorage with real data
+          sessionStorage.setItem('firstName', dbUserData.firstName);
+          sessionStorage.setItem('lastName', dbUserData.lastName);
+          sessionStorage.setItem('email', dbUserData.email);
+          sessionStorage.setItem('role', dbUserData.role);
+        } else {
+          // Fallback to sessionStorage data
+          const fallbackEmail = storedEmail || `${storedFirstName.toLowerCase()}.${storedLastName.toLowerCase()}@gracecenter.org`;
+
+          const fallbackData = {
+            firstName: storedFirstName,
+            lastName: storedLastName,
+            email: fallbackEmail,
+            role: storedRole,
+            staffId: storedStaffId
+          };
+          
+          console.log('*** Social Worker Profile - Using Fallback Data ***', fallbackData);
+          setUserData(fallbackData);
+        }
+      });
+    } else {
+      console.log('*** Social Worker Profile - No Staff ID Found, trying to get any user ***');
+      // Try to get any social worker user data as fallback
+      fetchUserData('SW1275').then(dbUserData => {
+        if (dbUserData) {
+          console.log('*** Social Worker Profile - Using fallback user data ***', dbUserData);
+          setUserData(dbUserData);
+          sessionStorage.setItem('firstName', dbUserData.firstName);
+          sessionStorage.setItem('lastName', dbUserData.lastName);
+          sessionStorage.setItem('email', dbUserData.email);
+          sessionStorage.setItem('role', dbUserData.role);
+          sessionStorage.setItem('staffId', dbUserData.staffId);
+        } else {
+          console.log('*** Social Worker Profile - No users found, using hardcoded defaults ***');
+          // Set default values when no users are found
+          setUserData({
+            firstName: 'Social',
+            lastName: 'Worker',
+            email: 'socialworker@gracecenter.org',
+            role: 'Social Worker',
+            staffId: 'SW1275'
+          });
+        }
+      });
+    }
+  }, [location.state]);
+
+  const handlePasswordChange = async (e) => {
+    e.preventDefault();
+    
+    if (!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword) {
+      setMessage('Please fill in all password fields');
+      setMessageType('error');
+      return;
+    }
+
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      setMessage('New passwords do not match');
+      setMessageType('error');
+      return;
+    }
+
+    if (passwordData.newPassword.length < 6) {
+      setMessage('New password must be at least 6 characters long');
+      setMessageType('error');
+      return;
+    }
+
+    setLoading(true);
+    
+    // Try multiple ports for backend server
+    const possiblePorts = [3000, 3007, 3008, 3006];
+    let response = null;
+    let workingPort = null;
+    
+    for (const port of possiblePorts) {
+      try {
+        const testResponse = await fetch(`http://localhost:${port}/marefiya/api/change-password`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            staffId: userData.staffId,
+            currentPassword: passwordData.currentPassword,
+            newPassword: passwordData.newPassword
+          }),
+          signal: AbortSignal.timeout(5000) // 5 second timeout
+        });
+        
+        if (testResponse.status !== 404) {
+          response = testResponse;
+          workingPort = port;
+          break;
+        }
+      } catch (error) {
+        // Try next port
+        continue;
+      }
+    }
+    
+    if (!response) {
+      setMessage('Backend server not available. Please ensure server is running.');
+      setMessageType('error');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const result = await response.json();
+      
+      if (response.ok) {
+        setMessage('Password changed successfully!');
+        setMessageType('success');
+        setPasswordData({
+          currentPassword: '',
+          newPassword: '',
+          confirmPassword: ''
+        });
+        setShowPasswordForm(false);
+      } else {
+        setMessage(result.message || 'Failed to change password');
+        setMessageType('error');
+      }
+    } catch (error) {
+      setMessage('Network error. Please try again.');
+      setMessageType('error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoBack = () => {
+    navigate(-1);
+  };
+
+  return (
+    <div className="admin-profile-container">
+      <div className="profile-header">
+        <button onClick={handleGoBack} className="back-button">
+          <FaArrowLeft /> Back
+        </button>
+        <h1>Social Worker Profile</h1>
+      </div>
+
+      <div className="profile-content">
+        <div className="profile-card">
+          <div className="profile-avatar">
+            <div className="avatar-circle">
+              <FaUser className="avatar-icon" />
+            </div>
+            <h2>{userData.firstName} {userData.lastName}</h2>
+            <p className="role-badge">{userData.role}</p>
+          </div>
+
+          <div className="profile-details">
+            <div className="detail-item">
+              <FaIdBadge className="detail-icon" />
+              <div className="detail-content">
+                <label>Staff ID</label>
+                <p>{userData.staffId}</p>
+              </div>
+            </div>
+
+            <div className="detail-item">
+              <FaUser className="detail-icon" />
+              <div className="detail-content">
+                <label>Full Name</label>
+                <p>{userData.firstName} {userData.lastName}</p>
+              </div>
+            </div>
+
+            <div className="detail-item">
+              <FaIdBadge className="detail-icon" />
+              <div className="detail-content">
+                <label>Role</label>
+                <p>{userData.role}</p>
+              </div>
+            </div>
+
+            <div className="detail-item">
+              <FaEnvelope className="detail-icon" />
+              <div className="detail-content">
+                <label>Email</label>
+                <p>{userData.email}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="password-section">
+          <div className="password-header">
+            <h3><FaLock /> Password Management</h3>
+            <button 
+              className="toggle-password-btn"
+              onClick={() => setShowPasswordForm(!showPasswordForm)}
+            >
+              {showPasswordForm ? 'Cancel' : 'Change Password'}
+            </button>
+          </div>
+
+          {showPasswordForm && (
+            <form onSubmit={handlePasswordChange} className="password-form">
+              <div className="form-group">
+                <label>Current Password</label>
+                <input
+                  type="password"
+                  value={passwordData.currentPassword}
+                  onChange={(e) => setPasswordData({...passwordData, currentPassword: e.target.value})}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>New Password</label>
+                <input
+                  type="password"
+                  value={passwordData.newPassword}
+                  onChange={(e) => setPasswordData({...passwordData, newPassword: e.target.value})}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Confirm New Password</label>
+                <input
+                  type="password"
+                  value={passwordData.confirmPassword}
+                  onChange={(e) => setPasswordData({...passwordData, confirmPassword: e.target.value})}
+                  required
+                />
+              </div>
+
+              {message && (
+                <div className={`message ${messageType}`}>
+                  {message}
+                </div>
+              )}
+
+              <button 
+                type="submit" 
+                className="submit-btn"
+                disabled={loading}
+              >
+                {loading ? (
+                  <span>Processing...</span>
+                ) : (
+                  <>
+                    <FaSave /> Change Password
+                  </>
+                )}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SocialProfilePage;

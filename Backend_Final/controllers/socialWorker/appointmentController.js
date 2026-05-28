@@ -6,7 +6,11 @@ import {v2 as cloudinary} from 'cloudinary';
 
 export const createAppointment = asyncHandler(async (req, res) => {
   try {
-    const newAppointment = await appointment.create(req.body);
+    // Use `new` + `.save()` instead of `.create()` so the pre('save') hook
+    // runs and generates the appointmentId correctly.
+    const newAppointment = new appointment(req.body);
+    await newAppointment.save();
+
     res.status(200).json({
       status: 'success',
       message: 'appointment Created Successfully',
@@ -59,15 +63,14 @@ export const getAppointment = asyncHandler(async (req, res) => {
   try {
     const appointments = await appointment.find().select('appointmentId staffId appointmentTitle appointmentDescription appointmentDate');
     
-    const newAppointment = appointments.map((appointment) => ({
-   
-          appointmentId: appointment.appointmentId,
-          staffId: appointment.staffId,
-          appointmentTitle: appointment.appointmentTitle,
-          appointmentDescription: appointment.appointmentDescription,
-          appointmentDate: appointment.appointmentDate
-      
-      }));
+    const newAppointment = appointments.map((appt) => ({
+      // Fall back to the MongoDB _id string if appointmentId was never generated
+      appointmentId: appt.appointmentId || appt._id.toString(),
+      staffId: appt.staffId,
+      appointmentTitle: appt.appointmentTitle,
+      appointmentDescription: appt.appointmentDescription,
+      appointmentDate: appt.appointmentDate,
+    }));
 
     res.status(200).json({
       status: 'success',
@@ -113,8 +116,18 @@ export const updateAppointment = async (req, res) => {
 export const deleteAppointment = asyncHandler(async (req, res) => {
     try {
       const { appointmentId } = req.params;
-  
-      const result = await appointment.deleteOne({ appointmentId: appointmentId });
+
+      // Try deleting by the custom appointmentId field first;
+      // fall back to MongoDB _id for records that were saved without a generated appointmentId.
+      let result = await appointment.deleteOne({ appointmentId: appointmentId });
+
+      if (result.deletedCount === 0) {
+        // Try by _id in case the record has no appointmentId
+        const mongoose = await import('mongoose');
+        if (mongoose.default.Types.ObjectId.isValid(appointmentId)) {
+          result = await appointment.deleteOne({ _id: appointmentId });
+        }
+      }
   
       if (result.deletedCount === 0) {
         return res.status(404).json({
